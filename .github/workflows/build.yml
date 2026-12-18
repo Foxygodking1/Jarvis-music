@@ -12,9 +12,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - run: unzip -q jarvis-music.zip
-      - run: gradle -p jarvis-music assembleDebug
+      - name: Build
+        run: |
+          mkdir proj
+          unzip -q jarvis-music.zip -d proj
+          find proj -maxdepth 3 | head -30
+          D=$(dirname "$(find proj -name settings.gradle.kts | head -1)")
+          echo "Proyecto en: $D"
+          gradle -p "$D" assembleDebug
+          mkdir out
+          cp "$(find "$D" -name app-debug.apk | head -1)" out/
       - uses: actions/upload-artifact@v4
         with:
           name: JarvisMusic-apk
-          path: jarvis-music/app/build/outputs/apk/debug/app-debug.apk
+          path: out/app-debug.apk
